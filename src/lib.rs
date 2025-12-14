@@ -73,8 +73,9 @@ use core::fmt;
 use url::{Host, Url};
 
 use hmac::Mac;
+use std::time::SystemTimeError;
 #[cfg(not(feature = "chrono"))]
-use std::time::{SystemTime, SystemTimeError, UNIX_EPOCH};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 type HmacSha1 = hmac::Hmac<sha1::Sha1>;
 type HmacSha256 = hmac::Hmac<sha2::Sha256>;
@@ -148,7 +149,7 @@ fn system_time() -> Result<u64, SystemTimeError> {
     #[cfg(not(feature = "chrono"))]
     let t = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
     #[cfg(feature = "chrono")]
-    let t = Local::now().timestamp();
+    let t = Local::now().timestamp() as u64;
     Ok(t)
 }
 
