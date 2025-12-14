@@ -73,6 +73,7 @@ use core::fmt;
 use url::{Host, Url};
 
 use hmac::Mac;
+#[cfg(not(feature = "chrono"))]
 use std::time::{SystemTime, SystemTimeError, UNIX_EPOCH};
 
 type HmacSha1 = hmac::Hmac<sha1::Sha1>;
@@ -82,6 +83,9 @@ type HmacSha512 = hmac::Hmac<sha2::Sha512>;
 /// Alphabet for Steam tokens.
 #[cfg(feature = "steam")]
 const STEAM_CHARS: &str = "23456789BCDFGHJKMNPQRTVWXY";
+
+#[cfg(feature = "chrono")]
+use chrono::Local;
 
 /// Algorithm enum holds the three standards algorithms for TOTP as per the [reference implementation](https://tools.ietf.org/html/rfc6238#appendix-A)
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]
@@ -141,7 +145,10 @@ impl Algorithm {
 }
 
 fn system_time() -> Result<u64, SystemTimeError> {
+    #[cfg(not(feature = "chrono"))]
     let t = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs();
+    #[cfg(feature = "chrono")]
+    let t = Local::now().timestamp();
     Ok(t)
 }
 
